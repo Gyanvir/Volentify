@@ -74,8 +74,23 @@ def similarity(required: str, skills: list[str]) -> float:
     return SIM_GENERIC
 
 
-def is_rare_specialist(volunteer: dict, pool: Counter) -> bool:
-    return any(s not in GENERIC_SKILLS and pool.get(s, 0) <= RARE_POOL_SIZE for s in volunteer["skills"])
+def is_rare_specialist(volunteer: dict, pool: Counter, demand: Counter | None = None) -> bool:
+    """Check if volunteer holds a rare specialist skill.
+    
+    T7.3 Relative Rare Specialist Rule (Sperling 2026):
+    A skill is scarce if absolute pool <= RARE_POOL_SIZE (3) OR
+    the supply-to-open-demand ratio is below 1.2 (supply / max(1, demand) < 1.2).
+    """
+    for s in volunteer.get("skills", []):
+        if s in GENERIC_SKILLS:
+            continue
+        supply = pool.get(s, 0)
+        if supply <= RARE_POOL_SIZE:
+            return True
+        if demand and demand.get(s, 0) > 0:
+            if (supply / demand[s]) < 1.2:
+                return True
+    return False
 
 
 def eligible(required: str, sim: float) -> bool:
@@ -83,11 +98,11 @@ def eligible(required: str, sim: float) -> bool:
     return sim >= SIM_ADJACENT or required in GENERIC_SKILLS
 
 
-def score(task: dict, volunteer: dict, pool: Counter, workload: int) -> Candidate:
+def score(task: dict, volunteer: dict, pool: Counter, workload: int, demand: Counter | None = None) -> Candidate:
     required = task["required_skill"]
     sim = similarity(required, volunteer["skills"])
     # PRD §4.6: a rare specialist is protected from generic work even if they also hold the generic skill.
-    squander = required in GENERIC_SKILLS and is_rare_specialist(volunteer, pool)
+    squander = required in GENERIC_SKILLS and is_rare_specialist(volunteer, pool, demand)
     distance = haversine_km(task["lat"], task["lng"], volunteer["lat"], volunteer["lng"])
     value = (URGENCY_WEIGHT[task["urgency"]] * scarcity_index(pool, required) * sim
              * (SQUANDER_PENALTY if squander else 1.0)
@@ -105,13 +120,15 @@ def _reason(task: dict, c: Candidate) -> str:
     return " · ".join(parts)
 
 
-def rank_volunteers(task: dict, volunteers: list[dict]) -> list[dict]:
+def rank_volunteers(task: dict, volunteers: list[dict], demand: Counter | None = None) -> list[dict]:
     """POST /api/match — score one task against the available pool."""
     available = [v for v in volunteers if v["availability"] == "AVAILABLE"]
     pool = skill_pool(available)
+    if demand is None:
+        demand = Counter({task.get("required_skill"): max(1, int(task.get("quantity_needed", 1)))})
     ranked = []
     for v in available:
-        c = score(task, v, pool, int(v.get("active_missions", 0)))
+        c = score(task, v, pool, int(v.get("active_missions", 0)), demand=demand)
         if not eligible(task["required_skill"], c.sim):
             continue
         ranked.append({
@@ -130,6 +147,9 @@ def dispatch_batch(tasks: list[dict], volunteers: list[dict], max_per_volunteer:
                         key=lambda t: (URGENCY_RANK[t["urgency"]], str(t.get("created_at", ""))))
     available = [v for v in volunteers if v["availability"] == "AVAILABLE"]
     pool = skill_pool(available)
+    demand: Counter = Counter()
+    for t in open_tasks:
+        demand[t["required_skill"]] += max(1, int(t.get("quantity_needed", 1)))
     workload = {v["id"]: int(v.get("active_missions", 0)) for v in available}
     assigned_count: Counter = Counter()
 
@@ -146,7 +166,7 @@ def dispatch_batch(tasks: list[dict], volunteers: list[dict], max_per_volunteer:
             for v in available:
                 if assigned_count[v["id"]] >= max_per_volunteer:
                     continue
-                c = score(task, v, pool, workload[v["id"]])
+                c = score(task, v, pool, workload[v["id"]], demand=demand)
                 if eligible(task["required_skill"], c.sim) and (best is None or c.score > best.score):
                     best = c
             if best is None:

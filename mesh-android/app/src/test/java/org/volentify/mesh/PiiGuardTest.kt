@@ -34,8 +34,10 @@ class PiiGuardTest {
     }
 
     @Test fun cardAndBankRunsAreRemovedWhole() {
-        listOf("4111 1111 1111 1111", "4111-1111-1111-1111", "4111111111111111", "3782 822463 10005", "1234567890123",
-            "4111 1111 1111 1111 123").forEach { n ->
+        listOf(
+            "4111 1111 1111 1111", "4111-1111-1111-1111", "4111111111111111", "3782 822463 10005", "1234567890123",
+            "4111 1111 1111 1111 123", "12345678901", "98765432101",
+        ).forEach { n ->
             val r = PiiGuard.scrub("a/c $n")
             assertEquals(n, "a/c [removed]", r.text)
             assertEquals(n, setOf(Kind.CARD), r.removed)

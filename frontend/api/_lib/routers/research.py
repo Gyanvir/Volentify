@@ -68,6 +68,15 @@ def summary():
         raise
 
 
+def _sanitize_csv_cell(val: Any) -> Any:
+    """Defend against CSV formula injection (CWE-1236).
+    Prefix cells starting with '=', '+', '-', '@', '\\t', or '\\r' with a single apostrophe.
+    """
+    if isinstance(val, str) and val and val[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return f"'{val}"
+    return val
+
+
 @router.get("/export", response_class=PlainTextResponse)
 def export(kind: Optional[Literal[research.KINDS]] = None,  # type: ignore[valid-type]
            since: Optional[datetime] = None, format: Literal["jsonl", "csv"] = "jsonl",
@@ -81,8 +90,14 @@ def export(kind: Optional[Literal[research.KINDS]] = None,  # type: ignore[valid
         writer = csv.writer(buf)
         writer.writerow(["id", "kind", "source", "ref", "recorded_at", "payload"])
         for r in rows:
-            writer.writerow([r["id"], r["kind"], r["source"], r["ref"], r["recorded_at"].isoformat(),
-                             json.dumps(r["payload"], ensure_ascii=False)])
+            writer.writerow([
+                _sanitize_csv_cell(r["id"]),
+                _sanitize_csv_cell(r["kind"]),
+                _sanitize_csv_cell(r["source"]),
+                _sanitize_csv_cell(r["ref"]),
+                _sanitize_csv_cell(r["recorded_at"].isoformat()),
+                _sanitize_csv_cell(json.dumps(r["payload"], ensure_ascii=False)),
+            ])
         body, media = buf.getvalue(), "text/csv"
     else:
         body = "\n".join(json.dumps({**r, "recorded_at": r["recorded_at"].isoformat()}, ensure_ascii=False)

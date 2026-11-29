@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import csv
+import io
+import json
 import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Optional
+from typing import Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi.responses import PlainTextResponse
 
 from ..core import audit, db
 from ..core.security import (
@@ -17,7 +21,7 @@ from ..engines import live, rules
 from ..engines.geo import bbox_around, haversine_km
 from ..schemas import (
     MeshBroadcastRequest, MeshEvent, MeshEventType, MeshIncident, MeshIngestRequest, MeshIngestResponse, MeshNode,
-    MeshPriority, MeshReviewRequest, MeshToken,
+    MeshPriority, MeshReviewRequest, MeshTelemetryBatch, MeshTelemetryResponse, MeshToken,
 )
 from .common import new_code, new_id, now, tag
 
@@ -444,3 +448,47 @@ def downlink(request: Request, response: Response, since: Optional[datetime] = N
                   "bbox": bbox_around(d["lat"], d["lng"], d["radius_km"]), "radius_km": d["radius_km"]}
                  for d in disasters.values() if d["status"] == "ACTIVE"]
     return {"server_time": server_time.isoformat(), "events": events[:100], "incidents": incidents}
+
+
+def _sanitize_csv_cell(val: Any) -> Any:
+    """Defend against CSV formula injection (CWE-1236)."""
+    if isinstance(val, str) and val and val[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return f"'{val}"
+    return val
+
+
+@router.post("/telemetry", response_model=MeshTelemetryResponse)
+def record_telemetry(body: MeshTelemetryBatch, request: Request, response: Response):
+    """Receive hardware and field test BLE telemetry logs from mesh devices.
+    Used for journal empirical validation (packet delivery ratio, hop count, and latency CDF).
+    """
+    _ingest_limiter.check(f"telemetry:{client_key(request)}")
+    records = [r.model_dump() for r in body.records]
+    if body.device_id:
+        for r in records:
+            if not r.get("device_id"):
+                r["device_id"] = body.device_id
+    count, source = db.write(lambda s: s.insert_mesh_telemetry(records))
+    tag(response, source)
+    return MeshTelemetryResponse(recorded=count, persistence=db.persistence(source))
+
+
+@router.get("/telemetry/export", response_class=PlainTextResponse)
+def export_telemetry(device_id: Optional[str] = None, event_id: Optional[str] = None,
+                     format: Literal["csv", "json"] = "csv", limit: int = Query(10000, ge=1, le=50000)):
+    """Export field test BLE telemetry logs for research analysis and journal figures."""
+    rows, _ = db.read(lambda s: s.list_mesh_telemetry(device_id=device_id, event_id=event_id, limit=limit))
+    stamp = f"volentify-mesh-telemetry-{now().strftime('%Y%m%d%H%M%S')}"
+    if format == "csv":
+        buf = io.StringIO()
+        writer = csv.writer(buf)
+        cols = ["id", "device_id", "event_id", "action", "timestamp_ms", "hop_count", "ttl", "peer_id", "rssi_dbm", "payload_bytes", "battery_pct", "created_at"]
+        writer.writerow(cols)
+        for r in rows:
+            writer.writerow([_sanitize_csv_cell(r.get(c)) for c in cols])
+        return PlainTextResponse(buf.getvalue(), media_type="text/csv",
+                                 headers={"Content-Disposition": f'attachment; filename="{stamp}.csv"'})
+    return PlainTextResponse(
+        json.dumps(rows, default=str), media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="{stamp}.json"'}
+    )

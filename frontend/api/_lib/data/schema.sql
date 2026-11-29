@@ -288,6 +288,26 @@ CREATE TABLE IF NOT EXISTS "rate_limits" (
     "hits" INTEGER NOT NULL DEFAULT 0
 );
 
+-- Hardware and field test BLE telemetry logs for journal benchmark analysis (PDR, latency, hops).
+CREATE TABLE IF NOT EXISTS "mesh_telemetry_logs" (
+    "id" BIGSERIAL PRIMARY KEY,
+    "device_id" TEXT NOT NULL,
+    "event_id" TEXT NOT NULL,
+    "action" TEXT NOT NULL,
+    "timestamp_ms" BIGINT NOT NULL,
+    "hop_count" INTEGER NOT NULL DEFAULT 0,
+    "ttl" INTEGER NOT NULL DEFAULT 5,
+    "peer_id" TEXT,
+    "rssi_dbm" INTEGER,
+    "payload_bytes" INTEGER NOT NULL DEFAULT 0,
+    "battery_pct" INTEGER,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS "mesh_telemetry_device_idx" ON "mesh_telemetry_logs"("device_id");
+CREATE INDEX IF NOT EXISTS "mesh_telemetry_event_idx" ON "mesh_telemetry_logs"("event_id");
+CREATE INDEX IF NOT EXISTS "mesh_telemetry_action_idx" ON "mesh_telemetry_logs"("action");
+CREATE INDEX IF NOT EXISTS "mesh_telemetry_timestamp_idx" ON "mesh_telemetry_logs"("timestamp_ms");
+
 -- Platform regulator accounts (regulation & monitoring). Passwords are scrypt hashes; see api/_lib/data/regulators.py.
 INSERT INTO "users" ("id", "name", "email", "phone", "password_hash", "role", "provider", "is_verified", "onboarded", "profile_data", "updated_at") VALUES
     ('usr_regulator_gurpreet', 'Gurpreet', 'gurpreet@volentify.com', '', 'scrypt$ftGbrAlO/XD6boT+Jvta2w==$xc0tYoYOJ7PCB1qn6fVoWbOrU+qexLid2N+fLFncmCM=', 'INCIDENT_ADMIN', 'credentials', true, true, '{"regulator": true, "title": "Regulation & monitoring", "must_change_password": true}', CURRENT_TIMESTAMP),

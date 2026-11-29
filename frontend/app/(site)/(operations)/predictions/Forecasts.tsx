@@ -131,7 +131,10 @@ function SurgeSandbox() {
               </div>
               <div className="grid grid-cols-2 gap-6">
                 <div>
-                  <p className="text-[0.8125rem] text-stone">Predicted storm surge at this point</p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-[0.8125rem] text-stone">Predicted storm surge at this point</p>
+                    <span className="rounded bg-line/60 px-1.5 py-0.5 text-[0.6875rem] font-medium uppercase tracking-wider text-sand">Indicative only</span>
+                  </div>
                   <p className="numeral mt-1 text-5xl">{result.predicted_surge_m}<span className="font-sans text-lg text-stone"> m</span></p>
                 </div>
                 <div>

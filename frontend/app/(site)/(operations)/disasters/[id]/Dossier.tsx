@@ -190,7 +190,7 @@ function SurgeForecast({ lat, lng, wind, rain, district, state }: { lat: number;
       {result ? (
         <dl className="grid grid-cols-3 gap-4">
           <div><dt className="text-xs text-stone">Hazard probability</dt><dd className="numeral mt-1 text-3xl">{pct(result.hazard_probability)}</dd></div>
-          <div><dt className="text-xs text-stone">Storm surge</dt><dd className="numeral mt-1 text-3xl">{result.predicted_surge_m}<span className="font-sans text-sm text-stone"> m</span></dd></div>
+          <div><dt className="text-xs text-stone">Storm surge <span className="text-[0.6875rem] uppercase tracking-wider text-sand">(indicative)</span></dt><dd className="numeral mt-1 text-3xl">{result.predicted_surge_m}<span className="font-sans text-sm text-stone"> m</span></dd></div>
           <div><dt className="text-xs text-stone">Risk level</dt><dd className="mt-2"><SeverityBadge level={result.risk_level} /></dd></div>
         </dl>
       ) : null}

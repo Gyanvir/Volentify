@@ -61,6 +61,7 @@ class MemoryStore:
             self.audit: list[dict] = []
             self.blocked: dict[str, dict] = {}
             self.rates: dict[str, tuple[float, int]] = {}
+            self.mesh_telemetry: list[dict] = []
             self._provision_regulators()
 
     def _provision_regulators(self) -> None:
@@ -88,6 +89,7 @@ class MemoryStore:
             self.orgs.extend(copy.deepcopy(o) for o in dataset.get("organizations", []))
             self.mesh_nodes.update({n["node_uuid"]: copy.deepcopy(n) for n in dataset.get("mesh_nodes", [])})
             self.mesh_events.update({e["event_id"]: copy.deepcopy(e) for e in dataset.get("mesh_events", [])})
+            self.mesh_telemetry.extend(copy.deepcopy(t) for t in dataset.get("mesh_telemetry", []))
 
     # users
     def get_user(self, user_id: str) -> Optional[dict]:
@@ -284,6 +286,25 @@ class MemoryStore:
 
     def list_mesh_nodes(self) -> list[dict]:
         return copy.deepcopy(sorted(self.mesh_nodes.values(), key=lambda n: n["last_seen_at"], reverse=True))
+
+    def insert_mesh_telemetry(self, records: list[dict]) -> int:
+        with self._lock:
+            ts = utcnow()
+            for r in records:
+                entry = dict(r)
+                entry.setdefault("id", len(self.mesh_telemetry) + 1)
+                entry.setdefault("created_at", ts)
+                self.mesh_telemetry.append(entry)
+            return len(records)
+
+    def list_mesh_telemetry(self, device_id: Optional[str] = None, event_id: Optional[str] = None, limit: int = 10000) -> list[dict]:
+        with self._lock:
+            rows = list(self.mesh_telemetry)
+            if device_id:
+                rows = [r for r in rows if r.get("device_id") == device_id]
+            if event_id:
+                rows = [r for r in rows if r.get("event_id") == event_id]
+            return copy.deepcopy(sorted(rows, key=lambda r: r.get("timestamp_ms", 0), reverse=True)[:limit])
 
 
     def hit_rate(self, key: str, window_s: int, increment: bool = True) -> int:
@@ -735,6 +756,30 @@ class PostgresStore:
 
     def list_mesh_nodes(self) -> list[dict]:
         return self._all(f"SELECT {_NODE_COLS} FROM mesh_nodes ORDER BY last_seen_at DESC LIMIT 500")
+
+    def insert_mesh_telemetry(self, records: list[dict]) -> int:
+        if not records:
+            return 0
+        cols = ("device_id", "event_id", "action", "timestamp_ms", "hop_count", "ttl", "peer_id", "rssi_dbm", "payload_bytes", "battery_pct")
+        sql = f"INSERT INTO mesh_telemetry_logs ({', '.join(cols)}) VALUES ({', '.join('%s' for _ in cols)})"
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.executemany(sql, [tuple(r.get(c) for c in cols) for r in records])
+        return len(records)
+
+    def list_mesh_telemetry(self, device_id: Optional[str] = None, event_id: Optional[str] = None, limit: int = 10000) -> list[dict]:
+        clauses, params = [], []
+        if device_id:
+            clauses.append("device_id = %s")
+            params.append(device_id)
+        if event_id:
+            clauses.append("event_id = %s")
+            params.append(event_id)
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        params.append(limit)
+        return self._all(
+            f"SELECT id, device_id, event_id, action, timestamp_ms, hop_count, ttl, peer_id, rssi_dbm, payload_bytes, battery_pct, created_at FROM mesh_telemetry_logs {where} ORDER BY timestamp_ms DESC LIMIT %s",
+            tuple(params),
+        )
 
 
     # cross-instance rate limits (sign-in attempts, registrations)

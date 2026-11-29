@@ -25,53 +25,100 @@ _SCRIPTS = [
     ("ml", 0x0D00, 0x0D7F),
 ]
 
-# Lexicon: category → list of lowercase stems across English and major Indian languages.
+# Lexicon: category → list of lowercase stems across English, Indian languages, and Romanized/code-mixed forms.
 DISASTER_TERMS: dict[str, list[str]] = {
-    "Flood": ["flood", "inundat", "submerged", "waterlogged", "water rising", "बाढ़", "बाढ", "जलभराव", "डूब",
-              "पूर", "বন্যা", "প্লাবিত", "বান", "ବନ୍ୟା", "வெள்ளம்", "వరద", "വെള്ളപ്പൊക്ക"],
-    "Cyclone": ["cyclone", "hurricane", "storm", "landfall", "चक्रवात", "तूफान", "तूफ़ान", "चक्रीवादळ",
-                "ঘূর্ণিঝড়", "ବାତ୍ୟା", "புயல்", "తుఫాను", "ചുഴലിക്കാറ്റ"],
-    "Landslide": ["landslide", "mudslide", "slope fail", "भूस्खलन", "ভূমিধস", "ଭୂସ୍ଖଳନ", "நிலச்சரிவு",
-                  "కొండచరియ", "ഉരുൾപൊട്ട", "മണ്ണിടിച്ചിൽ"],
-    "Earthquake": ["earthquake", "tremor", "quake", "भूकंप", "भूकम्प", "ভূমিকম্প", "ଭୂମିକମ୍ପ",
-                   "நிலநடுக்கம்", "భూకంప", "ഭൂകമ്പ"],
-    "Fire": ["fire", "blaze", "burning", "wildfire", "आग", "আগুন", "ନିଆଁ", "தீ ", "మంటలు", "అగ్ని", "തീപിട"],
-    "Collapse": ["collapse", "rubble", "building fell", "इमारत गिर", "ढह", "मलबा", "ভেঙে পড়"],
-    "Heatwave": ["heatwave", "heat wave", "heat stroke", "heatstroke", "लू ", "लू,", "तापमान", "ਲੂ"],
+    "Flood": [
+        "flood", "inundat", "submerged", "waterlogged", "water rising", "बाढ़", "बाढ", "जलभराव", "डूब",
+        "पूर", "বন্যা", "প্লাবিত", "বান", "ବନ୍ୟା", "வெள்ளம்", "వరద", "വെള്ളപ്പൊക്ക",
+        "પૂર", "પાણી ભરાયા", "ડૂબી", "ಪ್ರವಾಹ", "ನೆರೆ", "ಮುಳುಗಡೆ", "ਹੜ੍ਹ", "ਪਾਣੀ ਭਰਿਆ", "ਪਾਣੀ ਘਰਾਂ", "ਪਾਣੀ ਵੜ",
+        "baadh", "badh", "paani bhar", "pani bhar", "pani ghus", "paani ghus", "sailab", "water level rising",
+    ],
+    "Cyclone": [
+        "cyclone", "hurricane", "storm", "landfall", "चक्रवात", "तूफान", "तूफ़ान", "चक्रीवादळ",
+        "ঘূর্ণিঝড়", "ବାତ୍ୟା", "புயல்", "తుఫాను", "ചുഴലിക്കാറ്റ",
+        "વાવાઝોડું", "તોફાન", "ಚಂಡಮಾರುತ", "ಬಿರುಗಾಳಿ", "ਤੂਫ਼ਾਨ", "ਝੱਖੜ",
+        "toofan", "tufan", "chakravat", "andhi", "aandhi", "jhakkhar",
+    ],
+    "Landslide": [
+        "landslide", "mudslide", "slope fail", "भूस्खलन", "ভূমিধস", "ଭୂସ୍ଖଳନ", "நிலச்சரிவு",
+        "కొండచరియ", "ഉരുൾപൊട്ട", "മണ്ണിടിച്ചിൽ",
+        "ભૂસ્ખલન", "જમીન ધસી", "ಭೂಕುಸಿತ", "ಮಣ್ಣು ಕುಸಿತ", "ਜ਼ਮੀਨ ਖਿਸਕਣਾ", "ਪਹਾੜ ਡਿੱਗਿਆ",
+        "bhuskhalan", "pahad gira", "pahad gir",
+    ],
+    "Earthquake": [
+        "earthquake", "tremor", "quake", "भूकंप", "भूकम्प", "ভূমিকম্প", "ଭୂମିକମ୍ප",
+        "நிலநடுக்கம்", "భూಕಂಪ", "ഭೂಕമ്പ",
+        "ધરતીકંપ", "ભૂકંપ", "ભೂಕಂಪನ", "ಧರೆಗುಸಿತ", "ਭੂਚਾਲ", "ਧਰਤੀ ਕੰਬੀ",
+        "bhukamp", "bhuchal", "jhatke",
+    ],
+    "Fire": [
+        "fire", "blaze", "burning", "wildfire", "आग", "আগুন", "ନିଆଁ", "தீ ", "మంటలు", "అగ్ని", "തീപിട",
+        "આગ", "દાવાનળ", "ಬೆಂಕಿ", "ಕಾಡ್ಗಿಚ್ಚು", "ਅੱਗ", "ਭਾਂਬੜ",
+        "aag lagi", "dhua", "jal raha",
+    ],
+    "Collapse": [
+        "collapse", "rubble", "building fell", "इमारत गिर", "ढह", "मलबा", "ভেঙে পড়",
+        "મકાન ધરાશાયી", "દીવાલ પડી", "ಕಟ್ಟಡ ಕುಸಿತ", "ಗೋಡೆ ಬಿದ್ದಿದೆ", "ਇਮਾਰਤ ਡਿੱਗੀ", "ਮਕਾਨ ਢਹਿ ਗਿਆ",
+        "gir gaya", "gir gayi", "dheh gaya", "chhat giri",
+    ],
+    "Heatwave": [
+        "heatwave", "heat wave", "heat stroke", "heatstroke", "लू ", "लू,", "तापमान", "ਲੂ", "ગરમીનું મોજું", "ಬಿಸಿಗಾಳಿ",
+    ],
 }
 
 FLAG_TERMS: dict[str, list[str]] = {
-    "trapped_civilians": ["trapped", "stranded", "stuck", "cut off", "on the roof", "rooftop", "फंसे", "फँसे",
-                          "फंसा", "फँसा", "अडकले", "আটকে", "আবদ্ধ", "ଫସି", "சிக்கி", "చిక్కుకు", "കുടുങ്ങി"],
-    "medical_emergency": ["injur", "bleeding", "unconscious", "ambulance", "doctor", "medicine", "insulin",
-                          "dialysis", "oxygen", "pregnan", "hospital", "heart attack", "घायल", "चोट", "एम्बुलेंस",
-                          "डॉक्टर", "दवा", "बेहोश", "गर्भवती", "जखमी", "আহত", "ডাক্তার", "ଆହତ", "காயம்",
-                          "గాయ", "പരിക്ക"],
-    "food_water_needed": ["food", "hungry", "ration", "drinking water", "no water", "starv", "खाना", "भोजन",
-                          "पीने", "राशन", "भूखे", "पाणी", "অন্ন", "খাবার", "পানীয়", "ଖାଦ୍ୟ", "உணவு",
-                          "తాగునీ", "ఆహార", "ഭക്ഷണ"],
-    "road_blocked": ["road blocked", "road closed", "road washed", "bridge collapsed", "bridge washed",
-                     "no road", "highway blocked", "सड़क बंद", "रास्ता बंद", "पुल टूट", "रस्ता बंद", "রাস্তা বন্ধ",
-                     "সেতু ভেঙে", "ରାସ୍ତା ବନ୍ଦ", "சாலை மூட", "சாலை துண்டி", "பாலம் உடை", "రోడ్డు మూసి",
-                     "రహదారి తెగి", "റോഡ് തകർ", "ഗതാഗതം തടസ്സ"],
+    "trapped_civilians": [
+        "trapped", "stranded", "stuck", "cut off", "on the roof", "rooftop", "फंसे", "फँसे",
+        "फंसा", "फँसा", "अडकले", "আটকে", "আবদ্ধ", "ଫସି", "சிக்கி", "చిక్కుకు", "കുടുങ്ങി",
+        "ફસાયેલા", "ફસાયા", "છત પર", "ઘેરાયેલા", "ಸಿಲುಕಿಕೊಂಡಿದ್ದಾರೆ", "ಸಿಲುಕಿದ", "ಮೇಲ್ಛಾವಣಿ",
+        "ਫਸੇ ਹੋਏ", "ਫਸਿਆ", "ਛੱਤ ਉੱਤੇ", "ਘਿਰ ਗਏ",
+        "phase hue", "fase hue", "phase hain", "fase hain", "phas gaye", "fas gaye", "chhat par", "chhat pe",
+        "doob raha", "bachao", "madad chahiye", "bacha lo",
+    ],
+    "medical_emergency": [
+        "injur", "bleeding", "unconscious", "ambulance", "doctor", "medicine", "insulin",
+        "dialysis", "oxygen", "pregnan", "hospital", "heart attack", "घायल", "चोट", "एम्बुलेंस",
+        "डॉक्टर", "दवा", "बेहोश", "गर्भवती", "जखमी", "আহত", "ডাক্তার", "ଆହତ", "காயம்",
+        "గాయ", "പരിക്ക", "ઈજા", "ઘાયલ", "લોહી", "બેભાન", "હોસ્પિટલ", "ಗಾಯಗೊಂಡ", "ರಕ್ತಸ್ರಾವ",
+        "ಪ್ರಜ್ಞಾಹೀನ", "ಆಸ್ಪತ್ರೆ", "ਜ਼ਖਮੀ", "ਸੱਟ ਲੱਗੀ", "ਖੂਨ ਵਹਿ ਰਿਹਾ", "ਬੇਹੋਸ਼",
+        "ghayal", "chot lagi", "khoon nikal raha", "behosh", "dawa chahiye",
+    ],
+    "food_water_needed": [
+        "food", "hungry", "ration", "drinking water", "no water", "starv", "खाना", "भोजन",
+        "पीने", "राशन", "भूखे", "पाणी", "অন্ন", "খাবার", "পানীয়", "ଖାଦ୍ୟ", "உணவு",
+        "తాగునీ", "ఆహార", "ഭക്ഷണ", "ખોરાક", "પાણી", "ભૂખ્યા", "રાશન", "ಆಹಾರ", "ಕುಡಿಯುವ ನೀರು",
+        "ಹಸಿದ", "రೇಷನ್", "ਖਾਣਾ", "ਪੀਣ ਵਾਲਾ ਪਾਣੀ", "ਭੁੱਖੇ", "ਰਾਸ਼ਨ",
+        "khana chahiye", "peene ka pani", "pani nahi hai", "khana nahi hai", "bhukhe hain", "rashan chahiye",
+    ],
+    "road_blocked": [
+        "road blocked", "road closed", "road washed", "bridge collapsed", "bridge washed",
+        "no road", "highway blocked", "blocked the highway", "blocked the mountain", "blocked the road", "सड़क बंद", "रास्ता बंद", "पुल टूट", "रस्ता बंद", "রাস্তা বন্ধ",
+        "সেতু ভেঙে", "ରାସ୍ତା ବନ୍ଦ", "சாலை மூட", "சாலை துண்டி", "பாலம் உடை", "రోడ్డు మూసి",
+        "రహదారి తెగి", "റോഡ് തകർ", "ഗതാഗതം തടസ്സ", "રસ્તો બંધ", "પુલ તૂટી ગયો", "ರಸ್ತೆ ಮುಚ್ಚಿದೆ",
+        "ಸೇತುವೆ ಕುಸಿದಿದೆ", "ਸੜਕ ਬੰਦ", "ਪੁਲ ਟੁੱਟ ਗਿਆ",
+        "rasta band", "sadak band", "pul toot gaya", "bridge cut", "road washed away",
+    ],
 }
 
-DEATH_TERMS = ["dead", "died", "killed", "bodies", "casualt", "मौत", "मृत", "मरे", "মৃত", "ମୃତ", "இறந்த",
-               "మృతి", "മരിച്ച"]
+DEATH_TERMS = [
+    "dead", "died", "killed", "bodies", "casualt", "मौत", "मृत", "मरे", "মৃত", "ମୃତ", "இறந்த",
+    "మృతి", "മരിച്ച", "મૃત્યુ", "મરી ગયા", "લાશ", "ಸಾವು", "ಸತ್ತಿದ್ದಾರೆ", "ಶವ", "ਮੌਤ ਹੋ ਗਈ", "ਮਰ ਗਏ", "ਲਾਸ਼ਾਂ",
+    "mar gaye", "maut", "laash",
+]
 
 NEED_TERMS: dict[str, list[str]] = {
-    "Boats": ["boat", "नाव", "नौका", "নৌকা", "ডিঙি", "ଡଙ୍ଗା", "படகு", "పడవ", "होडी", "വള്ളം"],
-    "Insulin": ["insulin", "इंसुलिन"],
-    "Blood": ["blood", "खून", "रक्त", "রক্ত", "ରକ୍ତ", "இரத்த", "రక్త"],
-    "Oxygen": ["oxygen", "ऑक्सीजन"],
-    "Medicine": ["medicine", "दवा", "ঔষধ", "ওষুধ", "மருந்து", "మందు"],
-    "Food": ["food", "ration", "खाना", "भोजन", "राशन", "খাবার", "ଖାଦ୍ୟ", "உணவு", "ఆహార"],
-    "Drinking water": ["drinking water", "पीने का पानी", "पानी चाहिए", "পানীয় জল", "ପିଇବା ପାଣି", "తాగునీ"],
-    "Shelter": ["shelter", "tent", "आश्रय", "शिविर", "আশ্রয়"],
-    "Rescue team": ["rescue", "बचाव", "উদ্ধার", "ଉଦ୍ଧାର", "மீட்பு", "రక్షణ", "രക്ഷാ"],
+    "Boats": ["boat", "नाव", "नौका", "নৌকা", "ডিঙি", "ଡଙ୍ଗା", "படகு", "పడవ", "होडी", "വള്ളം", "હોડી", "ದೋಣಿ", "ਕਿਸ਼ਤੀ", "naav", "rescue boat"],
+    "Insulin": ["insulin", "इंसुलिन", "ઇન્સ્યુલિન", "ಇನ್ಸುಲಿನ್"],
+    "Blood": ["blood", "खून", "रक्त", "রক্ত", "ରକ୍ତ", "இரத்த", "రక్త", "લોહી", "ರಕ್ತ", "ਖੂਨ"],
+    "Oxygen": ["oxygen", "ऑक्सीजन", "ઓક્સિજન", "ಆಮ್ಲಜನಕ", "ਆਕਸੀਜਨ"],
+    "Medicine": ["medicine", "दवा", "ঔষধ", "ওষুধ", "மருந்து", "ಮందు", "દવા", "ಔಷಧಿ", "ਦਵਾਈ", "dawa", "dawai"],
+    "Food": ["food", "ration", "खाना", "भोजन", "राशन", "খাবার", "ଖାଦ୍ୟ", "உணவு", "ఆహార", "ખોરાક", "ಆಹಾರ", "ਭੋਜਨ", "khana", "rashan"],
+    "Drinking water": ["drinking water", "पीने का पानी", "पानी चाहिए", "পানীয় জল", "ପିଇବା ପାଣି", "తాగునీ", "પીવાનું પાણી", "ಕುಡಿಯುವ ನೀರು", "ਪੀਣ ਵਾਲਾ ਪਾਣੀ", "peene ka pani"],
+    "Shelter": ["shelter", "tent", "आश्रय", "शिविर", "আশ্রয়", "આશ્રય", "ಆಶ್ರಯ", "ਛੱਤ", "tambu"],
+    "Rescue team": ["rescue", "बचाव", "উদ্ধার", "ଉଦ୍ਧାର", "மீட்பு", "రక్షణ", "രക്ഷാ", "બચાવ", "ರಕ್ಷಣಾ ಪಡೆ", "ਬਚਾਅ ਟੀਮ", "madad"],
 }
 
-_PEOPLE = r"(?:people|persons|person|families|family|children|kids|villagers|लोग|व्यक्ति|परिवार|बच्चे|जन|জন|লোক|ଜଣ|பேர்|మంది)"
+_PEOPLE = r"(?:people|persons|person|families|family|children|kids|villagers|लोग|व्यक्ति|परिवार|बच्चे|जन|জন|লোক|ଜଣ|பேர்|మంది|લોકો|પરિવાર|ಜನರು|ಕುಟುಂಬ|ਲੋਕ|ਪਰਿਵਾਰ|log|bache|bachhe|families)"
 _COUNT_RE = re.compile(r"(\d{1,4})\s*" + _PEOPLE, re.IGNORECASE)
 
 

@@ -462,6 +462,30 @@ class MeshEvent(APIModel):
     promoted_task_id: Optional[str] = None
 
 
+class MeshTelemetryItem(APIModel):
+    device_id: str = Field(min_length=1, max_length=128)
+    event_id: str = Field(min_length=1, max_length=128)
+    action: str = Field(min_length=1, max_length=64)
+    timestamp_ms: int = Field(ge=0)
+    hop_count: int = Field(default=0, ge=0, le=50)
+    ttl: int = Field(default=5, ge=0, le=50)
+    peer_id: Optional[str] = Field(default=None, max_length=128)
+    rssi_dbm: Optional[int] = Field(default=None, ge=-150, le=50)
+    payload_bytes: int = Field(default=0, ge=0, le=65536)
+    battery_pct: Optional[int] = Field(default=None, ge=0, le=100)
+
+
+class MeshTelemetryBatch(APIModel):
+    device_id: Optional[str] = None
+    records: list[MeshTelemetryItem] = Field(max_length=5000)
+
+
+class MeshTelemetryResponse(APIModel):
+    status: Literal["success"] = "success"
+    recorded: int
+    persistence: Literal["durable", "volatile"]
+
+
 class MeshNode(APIModel):
     id: str
     node_uuid: str

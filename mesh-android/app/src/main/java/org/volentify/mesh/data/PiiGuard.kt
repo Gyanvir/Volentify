@@ -20,16 +20,19 @@ object PiiGuard {
     private const val D = "[0-9]"
     private const val SEP = "[ -]"
 
-    // Order matters: card-like runs first so a grouped 16-digit card isn't half-taken as an Aadhaar number, and
-    // mobiles before Aadhaar so "+91 98765 43210" and "919876543210" are named as phone numbers.
+    // Order matters: bank keywords with 9-18 digit account numbers, card-like runs,
+    // mobiles, Aadhaar, and PAN.
     private val PATTERNS: List<Pair<Kind, Regex>> = listOf(
+        Kind.CARD to Regex(
+            "(?i)(?:\\b(?:a/?c|account|ac$SEP*no|khata|khata$SEP*sankhya|khata$SEP*no|sankhya|ifsc|bank)$SEP*(?:no\\.?|num(?:ber)?\\.?|:|-)?$SEP*)($D{9,18}|$D{3,6}(?:$SEP$D{3,6}){1,4})(?!$D)",
+        ),
         Kind.CARD to Regex(
             "(?<!$D)(?:$D{13,19}|$D{4}(?:$SEP$D{4}){3}(?:$SEP$D{1,3})?|$D{4}$SEP$D{6}$SEP$D{5})(?!$D)",
         ),
         Kind.PHONE to Regex(
             "(?<![0-9+])(?:(?:\\+|00)?91$SEP?|0)?[6-9](?:$D{9}|$D{4}$SEP$D{5}|$D{2}$SEP$D{3}$SEP$D{4}|$D{3}$SEP$D{3}$SEP$D{3})(?!$D)",
         ),
-        Kind.AADHAAR to Regex("(?<!$D)$D{4}$SEP?$D{4}$SEP?$D{4}(?!$D)"),
+        Kind.AADHAAR to Regex("(?<!$D)[2-9]$D{3}$SEP?$D{4}$SEP?$D{4}(?!$D)"),
         Kind.PAN to Regex("(?<![A-Za-z0-9])[A-Za-z]{5}$D{4}[A-Za-z](?![A-Za-z0-9])"),
     )
 
@@ -42,7 +45,10 @@ object PiiGuard {
             if (matches.isEmpty()) continue
             removed += kind
             val sb = StringBuilder(out)
-            for (m in matches.asReversed()) sb.replace(m.range.first, m.range.last + 1, PLACEHOLDER)
+            for (m in matches.asReversed()) {
+                val range = if (m.groups.size > 1 && m.groups[1] != null) m.groups[1]!!.range else m.range
+                sb.replace(range.first, range.last + 1, PLACEHOLDER)
+            }
             out = sb.toString()
         }
         return Result(out, removed)

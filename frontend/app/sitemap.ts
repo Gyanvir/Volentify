@@ -27,5 +27,11 @@ const PAGES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]['cha
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return PAGES.map((p) => ({ url: `${SITE_URL}${p.path}`, changeFrequency: p.changeFrequency, priority: p.priority }));
+  const now = new Date();
+  return PAGES.map((p) => ({
+    url: `${SITE_URL}${p.path}`,
+    lastModified: now,
+    changeFrequency: p.changeFrequency,
+    priority: p.priority,
+  }));
 }

@@ -553,7 +553,7 @@ def test_health_explains_degraded_database(client, monkeypatch):
     db._pg = None
     admin_session(client)
     body = client.get("/api/health").json()
-    assert body["database"] == "DEGRADED" and body["database_error"].startswith("OperationalError")
+    assert body["database"] == "DEGRADED" and any(body["database_error"].startswith(prefix) for prefix in ("OperationalError", "ConnectionTimeout"))
     assert "secretpw" not in str(body) and "127.0.0.1" not in str(body)
 
 

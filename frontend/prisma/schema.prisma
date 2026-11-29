@@ -384,3 +384,24 @@ model BlockedNode {
 
   @@map("blocked_nodes")
 }
+
+model MeshTelemetryLog {
+  id           BigInt   @id @default(autoincrement())
+  deviceId     String   @map("device_id")
+  eventId      String   @map("event_id")
+  action       String
+  timestampMs  BigInt   @map("timestamp_ms")
+  hopCount     Int      @default(0) @map("hop_count")
+  ttl          Int      @default(5)
+  peerId       String?  @map("peer_id")
+  rssiDbm      Int?     @map("rssi_dbm")
+  payloadBytes Int      @default(0) @map("payload_bytes")
+  batteryPct   Int?     @map("battery_pct")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([deviceId])
+  @@index([eventId])
+  @@index([action])
+  @@index([timestampMs])
+  @@map("mesh_telemetry_logs")
+}

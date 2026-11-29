@@ -16,6 +16,7 @@ because a phone can run an old app version, and anything that arrives over the m
 from __future__ import annotations
 
 import re
+import unicodedata
 from typing import Any
 
 MISSION_START_MINUTES = 45
@@ -26,24 +27,81 @@ LIFE_SAFETY_TYPES = {"PERSON_TRAPPED", "MEDICAL_EMERGENCY", "FIRE", "FLOOD", "PE
 RESERVED_PAYLOAD_KEYS = {"official", "role", "alert_code", "automated", "minimised"}
 TEXT_KEYS = ("notes", "note", "message", "location_text", "from")
 
-# Order matters: longest identifiers first (a card number would otherwise be half-matched as an Aadhaar,
-# an Aadhaar as a phone number).
+# Normalize Indic script digits (Devanagari, Bengali, Gujarati, Tamil, Telugu, Kannada, Odia, Gurmukhi, etc.)
+# to standard ASCII '0'-'9'. Length is preserved 1:1, so string indices align exactly with the original text.
+def to_ascii_digits(text: str) -> str:
+    chars: list[str] = []
+    for ch in text:
+        if ch.isdigit() and not ("0" <= ch <= "9"):
+            try:
+                chars.append(str(unicodedata.digit(ch)))
+            except (ValueError, TypeError):
+                chars.append(ch)
+        else:
+            chars.append(ch)
+    return "".join(chars)
+
+
+# Order matters: bank/card numbers first, then phone numbers, then Aadhaar, then PAN.
+# Preceding bank context captures 9-18 digit account numbers without falsely matching casualty counts or pincodes.
 _PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-    ("card or account number", re.compile(r"(?<!\d)\d(?:[\s-]?\d){12,18}(?!\d)")),
-    ("Aadhaar number", re.compile(r"(?<!\d)[2-9]\d{3}[\s-]?\d{4}[\s-]?\d{4}(?![\s-]?\d)")),
-    ("PAN", re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b")),
-    ("phone number", re.compile(r"(?<![\d+])(?:\+?91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}(?!\d)")),
+    (
+        "card or account number",
+        re.compile(
+            r"(?i)\b(?:a/?c|account|ac\s*no|khata|khata\s*sankhya|khata\s*no|sankhya|ifsc|bank)\s*(?:no\.?|num(?:ber)?\.?|:|-)?\s*(?P<num>[0-9]{9,18}|[0-9]{3,6}(?:[ -][0-9]{3,6}){1,4})(?!\d)"
+        ),
+    ),
+    (
+        "card or account number",
+        re.compile(
+            r"(?<!\d)(?:[0-9]{13,19}|[0-9]{4}(?:[ -][0-9]{4}){3}(?:[ -][0-9]{1,3})?|[0-9]{4}[ -][0-9]{6}[ -][0-9]{5})(?!\d)"
+        ),
+    ),
+    (
+        "phone number",
+        re.compile(
+            r"(?<![\d+])(?:(?:\+|00)?91[ -]?|0)?[6-9](?:[0-9]{9}|[0-9]{4}[ -][0-9]{5}|[0-9]{2}[ -][0-9]{3}[ -][0-9]{4}|[0-9]{3}[ -][0-9]{3}[ -][0-9]{3})(?!\d)"
+        ),
+    ),
+    (
+        "Aadhaar number",
+        re.compile(r"(?<!\d)[2-9][0-9]{3}[ -]?[0-9]{4}[ -]?[0-9]{4}(?!\d)"),
+    ),
+    (
+        "PAN",
+        re.compile(r"(?<![A-Za-z0-9])[A-Za-z]{5}[0-9]{4}[A-Za-z](?![A-Za-z0-9])"),
+    ),
 ]
 
 
 def scrub_pii(text: str) -> tuple[str, list[str]]:
-    """Replace identity and contact numbers with [removed]. Returns the clean text and what was removed."""
+    """Replace identity and contact numbers with [removed]. Returns the clean text and what was removed.
+    
+    Supports Indic script digits across all Indian languages and removes Aadhaar, PAN, phone, and
+    bank/card numbers while preserving non-PII numerical tokens (casualty counts, pincodes, dates, times).
+    """
+    norm = to_ascii_digits(text)
+    spans: list[tuple[int, int, str]] = []
+    
+    for label, pat in _PATTERNS:
+        for m in pat.finditer(norm):
+            if "num" in pat.groupindex:
+                s, e = m.span("num")
+            else:
+                s, e = m.span()
+            # Avoid overlapping removals
+            if not any(s < existing_e and e > existing_s for existing_s, existing_e, _ in spans):
+                spans.append((s, e, label))
+                
+    spans.sort(key=lambda x: x[0], reverse=True)
+    out = text
     removed: list[str] = []
-    for label, pattern in _PATTERNS:
-        text, n = pattern.subn("[removed]", text)
-        if n and label not in removed:
+    for s, e, label in spans:
+        out = out[:s] + "[removed]" + out[e:]
+        if label not in removed:
             removed.append(label)
-    return text, removed
+    removed.reverse()
+    return out, removed
 
 
 _IMPERSONATION = re.compile(r"volentify|official|incident\s*command|ndma|ndrf|sdma|\bimd\b", re.IGNORECASE)

@@ -129,6 +129,8 @@ def predict(req: dict[str, Any]) -> dict[str, Any]:
         "hazard_probability": round(p, 3),
         "risk_level": risk,
         "predicted_surge_m": round(surge, 2),
+        "surge_status": "indicative only",
+        "disclaimer": "Calibrated physical estimate — indicative only; not an operational hydrographic model.",
         "confidence_score": round(confidence, 3),
         "model": model_name,
         "latency_ms": round((time.perf_counter() - started) * 1000, 3),
