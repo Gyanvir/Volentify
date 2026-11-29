@@ -5,6 +5,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       { userAgent: [...BLOCKED_CRAWLERS], disallow: '/' },
+      { userAgent: 'Googlebot', allow: '/', disallow: [...PRIVATE_PREFIXES] },
       { userAgent: '*', allow: '/', disallow: [...PRIVATE_PREFIXES] },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

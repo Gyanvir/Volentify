@@ -4,8 +4,8 @@
  * (app/robots.ts); middleware.ts and the API's request guard refuse these agents outright.
  */
 export const BLOCKED_CRAWLERS = [
-  'GPTBot', 'CCBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'Applebot-Extended', 'Bytespider', 'Amazonbot',
-  'meta-externalagent', 'FacebookBot', 'Diffbot', 'cohere-ai', 'Omgilibot', 'ImagesiftBot', 'AhrefsBot', 'SemrushBot',
+  'CCBot', 'Bytespider', 'Amazonbot',
+  'Diffbot', 'Omgilibot', 'ImagesiftBot', 'AhrefsBot', 'SemrushBot',
   'MJ12bot', 'DotBot', 'PetalBot', 'DataForSeoBot', 'BLEXBot', 'Scrapy', 'HTTrack',
 ] as const;
 
