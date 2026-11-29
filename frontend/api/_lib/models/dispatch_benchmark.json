@@ -1,6 +1,6 @@
 {
   "name": "volentify-dispatch-benchmark",
-  "generated_at": "2026-11-23T01:42:38+00:00",
+  "generated_at": "2026-11-29T13:45:25+00:00",
   "engine": "frontend/api/_lib/engines/dispatch.py",
   "engine_constants": {
     "urgency_weight": {
@@ -38,7 +38,7 @@
       "slots": 46,
       "methods": {
         "sperling": {
-          "latency_ms_median": 2.93,
+          "latency_ms_median": 2.7,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.9198,
           "completeness": 0.8521,
@@ -49,7 +49,7 @@
           "specialists_on_generic": 0.14
         },
         "nearest": {
-          "latency_ms_median": 0.86,
+          "latency_ms_median": 0.87,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.5839,
           "completeness": 0.8172,
@@ -60,7 +60,7 @@
           "specialists_on_generic": 0.335
         },
         "optimum": {
-          "latency_ms_median": 6.51,
+          "latency_ms_median": 5.5,
           "timeout_rate": 0.0,
           "score_vs_optimum": 1.0,
           "completeness": 0.8521,
@@ -71,7 +71,7 @@
           "specialists_on_generic": 0.14
         },
         "milp_lex": {
-          "latency_ms_median": 30.51,
+          "latency_ms_median": 25.82,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.9856,
           "completeness": 0.8521,
@@ -89,18 +89,18 @@
       "slots": 169,
       "methods": {
         "sperling": {
-          "latency_ms_median": 33.22,
+          "latency_ms_median": 31.02,
           "timeout_rate": 0.0,
-          "score_vs_optimum": 0.9177,
-          "completeness": 0.8698,
+          "score_vs_optimum": 0.9176,
+          "completeness": 0.871,
           "critical_fill": 1.0,
           "high_fill": 0.8086,
-          "weighted_fill": 0.9036,
-          "mean_distance_km": 16.1575,
-          "specialists_on_generic": 0.0
+          "weighted_fill": 0.9042,
+          "mean_distance_km": 16.2532,
+          "specialists_on_generic": 0.0667
         },
         "nearest": {
-          "latency_ms_median": 11.01,
+          "latency_ms_median": 10.23,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.558,
           "completeness": 0.8543,
@@ -111,7 +111,7 @@
           "specialists_on_generic": 0.1333
         },
         "optimum": {
-          "latency_ms_median": 73.68,
+          "latency_ms_median": 66.25,
           "timeout_rate": 0.0,
           "score_vs_optimum": 1.0,
           "completeness": 0.8722,
@@ -122,7 +122,7 @@
           "specialists_on_generic": 0.0
         },
         "milp_lex": {
-          "latency_ms_median": 480.29,
+          "latency_ms_median": 473.21,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.9904,
           "completeness": 0.8722,
@@ -140,18 +140,18 @@
       "slots": 544,
       "methods": {
         "sperling": {
-          "latency_ms_median": 358.63,
+          "latency_ms_median": 337.83,
           "timeout_rate": 0.0,
-          "score_vs_optimum": 0.9144,
-          "completeness": 0.9082,
+          "score_vs_optimum": 0.9148,
+          "completeness": 0.9086,
           "critical_fill": 1.0,
-          "high_fill": 0.9325,
-          "weighted_fill": 0.9395,
-          "mean_distance_km": 12.5028,
+          "high_fill": 0.9336,
+          "weighted_fill": 0.9407,
+          "mean_distance_km": 12.5162,
           "specialists_on_generic": 0.0
         },
         "nearest": {
-          "latency_ms_median": 114.12,
+          "latency_ms_median": 110.02,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.562,
           "completeness": 0.8547,
@@ -162,7 +162,7 @@
           "specialists_on_generic": 0.0
         },
         "optimum": {
-          "latency_ms_median": 807.51,
+          "latency_ms_median": 728.42,
           "timeout_rate": 0.0,
           "score_vs_optimum": 1.0,
           "completeness": 0.909,
@@ -173,7 +173,7 @@
           "specialists_on_generic": 0.0
         },
         "milp_lex": {
-          "latency_ms_median": 11304.14,
+          "latency_ms_median": 11231.76,
           "timeout_rate": 1.0,
           "score_vs_optimum": null,
           "completeness": null,
@@ -191,18 +191,18 @@
       "slots": 1125,
       "methods": {
         "sperling": {
-          "latency_ms_median": 1457.3,
+          "latency_ms_median": 1363.39,
           "timeout_rate": 0.0,
-          "score_vs_optimum": 0.8995,
+          "score_vs_optimum": 0.8998,
           "completeness": 0.8811,
           "critical_fill": 1.0,
           "high_fill": 0.8598,
-          "weighted_fill": 0.9146,
-          "mean_distance_km": 11.0232,
+          "weighted_fill": 0.9147,
+          "mean_distance_km": 11.0382,
           "specialists_on_generic": 0.0
         },
         "nearest": {
-          "latency_ms_median": 463.31,
+          "latency_ms_median": 441.02,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.5545,
           "completeness": 0.8413,
@@ -213,7 +213,7 @@
           "specialists_on_generic": 0.0
         },
         "optimum": {
-          "latency_ms_median": 3279.81,
+          "latency_ms_median": 2978.99,
           "timeout_rate": 0.0,
           "score_vs_optimum": 1.0,
           "completeness": 0.8818,
@@ -224,7 +224,7 @@
           "specialists_on_generic": 0.0
         },
         "milp_lex": {
-          "latency_ms_median": 28509.09,
+          "latency_ms_median": 28265.3,
           "timeout_rate": 1.0,
           "score_vs_optimum": null,
           "completeness": null,
