@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     canonical: 'https://volentify.vercel.app',
   },
   verification: {
-    google: '-cAey7oi4SGPPnR1HxUopvh_YkHnutRfOz0Nw4X_vPb4"',
+    google: 'cAey7oi4SGPPnR1HxUopvh_YkHnutRfOz0Nw4X_vPb4',
   },
   robots: {
     index: true,
@@ -118,6 +118,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
+        <meta name="google-site-verification" content="cAey7oi4SGPPnR1HxUopvh_YkHnutRfOz0Nw4X_vPb4" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
