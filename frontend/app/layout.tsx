@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     canonical: 'https://volentify.vercel.app',
   },
   verification: {
-    google: '-LRwMMhOOqR3z33CnNdCY_5K-87UPrVMyIac7HcH9PM',
+    google: '-cAey7oi4SGPPnR1HxUopvh_YkHnutRfOz0Nw4X_vPb4"',
   },
   robots: {
     index: true,
