@@ -1,13 +1,13 @@
 {
   "name": "volentify-cyclone-ni",
-  "version": "2026.12.07",
-  "trained_at": "2026-12-07T02:30:23+00:00",
+  "version": "2026.12.14",
+  "trained_at": "2026-12-14T09:29:29+00:00",
   "data": {
     "source": "NOAA NCEI IBTrACS v04r01, North Indian Ocean (RSMC New Delhi winds preferred)",
-    "storms": 465,
-    "fixes": 8583,
+    "storms": 466,
+    "fixes": 8635,
     "first": "1980-10-10",
-    "last": "2026-11-20"
+    "last": "2026-12-10"
   },
   "features": [
     "wind_kt",
@@ -33,23 +33,23 @@
   "metrics": {
     "folds": 5,
     "intensity_24h": {
-      "n": 6835,
-      "mae_kt_with_history": 7.72,
-      "mae_kt_single_report": 8.12,
-      "mae_kt_persistence": 9.67,
-      "skill_vs_persistence": 0.2019
+      "n": 6883,
+      "mae_kt_with_history": 7.64,
+      "mae_kt_single_report": 8.02,
+      "mae_kt_persistence": 9.66,
+      "skill_vs_persistence": 0.2094
     },
     "severe_24h": {
-      "n": 8116,
+      "n": 8167,
       "base_rate": 0.226,
       "threshold_kt": 48,
-      "auc_with_history": 0.9594,
-      "auc_single_report": 0.9546,
-      "brier_with_history": 0.0576,
-      "brier_climatology": 0.175,
-      "auc_below_threshold": 0.8965,
-      "accuracy_at_0_5": 0.9209,
-      "brier_skill_score": 0.6709
+      "auc_with_history": 0.9588,
+      "auc_single_report": 0.9548,
+      "brier_with_history": 0.0597,
+      "brier_climatology": 0.1747,
+      "auc_below_threshold": 0.897,
+      "accuracy_at_0_5": 0.9216,
+      "brier_skill_score": 0.6583
     }
   },
   "xgboost": "3.4.1"

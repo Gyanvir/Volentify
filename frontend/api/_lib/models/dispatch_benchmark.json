@@ -1,6 +1,6 @@
 {
   "name": "volentify-dispatch-benchmark",
-  "generated_at": "2026-12-07T02:32:32+00:00",
+  "generated_at": "2026-12-14T09:32:12+00:00",
   "engine": "frontend/api/_lib/engines/dispatch.py",
   "engine_constants": {
     "urgency_weight": {
@@ -38,7 +38,7 @@
       "slots": 46,
       "methods": {
         "sperling": {
-          "latency_ms_median": 1.4,
+          "latency_ms_median": 1.62,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.9198,
           "completeness": 0.8521,
@@ -49,7 +49,7 @@
           "specialists_on_generic": 0.14
         },
         "nearest": {
-          "latency_ms_median": 0.41,
+          "latency_ms_median": 0.47,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.5839,
           "completeness": 0.8172,
@@ -60,7 +60,7 @@
           "specialists_on_generic": 0.335
         },
         "optimum": {
-          "latency_ms_median": 2.73,
+          "latency_ms_median": 3.11,
           "timeout_rate": 0.0,
           "score_vs_optimum": 1.0,
           "completeness": 0.8521,
@@ -71,7 +71,7 @@
           "specialists_on_generic": 0.14
         },
         "milp_lex": {
-          "latency_ms_median": 14.08,
+          "latency_ms_median": 16.59,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.9856,
           "completeness": 0.8521,
@@ -89,7 +89,7 @@
       "slots": 169,
       "methods": {
         "sperling": {
-          "latency_ms_median": 15.71,
+          "latency_ms_median": 17.59,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.9176,
           "completeness": 0.871,
@@ -100,7 +100,7 @@
           "specialists_on_generic": 0.0667
         },
         "nearest": {
-          "latency_ms_median": 5.11,
+          "latency_ms_median": 6.08,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.558,
           "completeness": 0.8543,
@@ -111,7 +111,7 @@
           "specialists_on_generic": 0.1333
         },
         "optimum": {
-          "latency_ms_median": 34.29,
+          "latency_ms_median": 37.57,
           "timeout_rate": 0.0,
           "score_vs_optimum": 1.0,
           "completeness": 0.8722,
@@ -122,7 +122,7 @@
           "specialists_on_generic": 0.0
         },
         "milp_lex": {
-          "latency_ms_median": 245.81,
+          "latency_ms_median": 290.44,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.9904,
           "completeness": 0.8722,
@@ -140,7 +140,7 @@
       "slots": 544,
       "methods": {
         "sperling": {
-          "latency_ms_median": 169.07,
+          "latency_ms_median": 184.54,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.9148,
           "completeness": 0.9086,
@@ -151,7 +151,7 @@
           "specialists_on_generic": 0.0
         },
         "nearest": {
-          "latency_ms_median": 54.49,
+          "latency_ms_median": 63.51,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.562,
           "completeness": 0.8547,
@@ -162,7 +162,7 @@
           "specialists_on_generic": 0.0
         },
         "optimum": {
-          "latency_ms_median": 372.87,
+          "latency_ms_median": 411.25,
           "timeout_rate": 0.0,
           "score_vs_optimum": 1.0,
           "completeness": 0.909,
@@ -173,7 +173,7 @@
           "specialists_on_generic": 0.0
         },
         "milp_lex": {
-          "latency_ms_median": 5994.74,
+          "latency_ms_median": 8531.01,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.9997,
           "completeness": 0.909,
@@ -191,7 +191,7 @@
       "slots": 1125,
       "methods": {
         "sperling": {
-          "latency_ms_median": 697.45,
+          "latency_ms_median": 767.17,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.8998,
           "completeness": 0.8811,
@@ -202,7 +202,7 @@
           "specialists_on_generic": 0.0
         },
         "nearest": {
-          "latency_ms_median": 220.87,
+          "latency_ms_median": 282.3,
           "timeout_rate": 0.0,
           "score_vs_optimum": 0.5545,
           "completeness": 0.8413,
@@ -213,7 +213,7 @@
           "specialists_on_generic": 0.0
         },
         "optimum": {
-          "latency_ms_median": 1565.16,
+          "latency_ms_median": 1706.68,
           "timeout_rate": 0.0,
           "score_vs_optimum": 1.0,
           "completeness": 0.8818,
@@ -224,7 +224,7 @@
           "specialists_on_generic": 0.0
         },
         "milp_lex": {
-          "latency_ms_median": 18476.88,
+          "latency_ms_median": 20304.42,
           "timeout_rate": 1.0,
           "score_vs_optimum": null,
           "completeness": null,
